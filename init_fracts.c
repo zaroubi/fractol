@@ -1,0 +1,64 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   init_fracts.c                                      :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: zakel-kh <zakel-kh@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/04/15 05:19:09 by zakel-kh          #+#    #+#             */
+/*   Updated: 2025/04/18 01:12:39 by zakel-kh         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "fractol.h"
+
+static void	malloc_error(void)
+{
+	ft_putstr("malloc error\n");
+	exit(1);
+}
+
+void	data_init(t_fractal *fractal)
+{
+	fractal->escaped_value = 4;
+	fractal->iteration = 10;
+	fractal->zoom = 1;
+	fractal->shift_x = 0;
+	fractal->shift_y = 0;
+}
+
+static void	events_init(t_fractal *fractal)
+{
+	mlx_hook(fractal->mlx_window, KeyPress, KeyPressMask, handle_key, fractal);
+	mlx_hook(fractal->mlx_window, ButtonPress, ButtonPressMask, handle_mouse,
+		fractal);
+	mlx_hook(fractal->mlx_window, DestroyNotify, StructureNotifyMask,
+		handle_close, fractal);
+}
+
+void	fractal_init(t_fractal *fractal)
+{
+	fractal->mlx_connection = mlx_init();
+	if (fractal->mlx_connection == NULL)
+		malloc_error();
+	fractal->mlx_window = mlx_new_window(fractal->mlx_connection, WIDTH, HIGHT,
+			fractal->name);
+	if (fractal->mlx_window == NULL)
+	{
+		mlx_destroy_display(fractal->mlx_connection);
+		free(fractal->mlx_connection);
+		malloc_error();
+	}
+	fractal->img.img_ptr = mlx_new_image(fractal->mlx_connection, WIDTH, HIGHT);
+	if (fractal->img.img_ptr == NULL)
+	{
+		mlx_destroy_window(fractal->mlx_connection, fractal->mlx_window);
+		mlx_destroy_display(fractal->mlx_connection);
+		free(fractal->mlx_connection);
+		malloc_error();
+	}
+	fractal->img.pixels_ptr = mlx_get_data_addr(fractal->img.img_ptr,
+			&fractal->img.bpp, &fractal->img.line_len, &fractal->img.endian);
+	events_init(fractal);
+	data_init(fractal);
+}
